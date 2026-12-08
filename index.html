@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Introducing Equity Lens — EDDIE Equity-Assurance Layer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Public+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2rem}
+  :root{
+    --bg:#f4f6f5; --surface:#ffffff; --surface2:#eef2f0; --ink:#13211e; --muted:#5a6d68; --line:#d8e0dc;
+    --teal:#0b6b5a; --teal-dark:#083f36; --teal-mid:#0e7c68;
+    --teal-soft:#e2efec; --amber:#b96a12; --amber-bg:#fdf0dd; --red:#9b2c2c; --red-bg:#fdecec;
+    --green:#0b6b5a; --green-bg:#e2efec; --blue:#1a4f7a; --blue-bg:#e6eef5;
+    --radius:16px; --shadow:0 8px 28px rgba(8,63,54,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0d1715; --surface:#15211f; --surface2:#1a2926; --ink:#e8efec; --muted:#9db0aa; --line:#2a3d39;
+      --teal:#3dbfa3; --teal-dark:#0a2e28; --teal-mid:#2a9d84; --teal-soft:#1c3330; --amber:#e8a04c; --amber-bg:#332612;
+      --red:#f08a8a; --red-bg:#331d1d; --green-bg:#1c3330; --blue:#8ab6dd; --blue-bg:#1c2c3a; --shadow:0 8px 28px rgba(0,0,0,.35);}
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important} }
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Public Sans",system-ui,sans-serif;line-height:1.55;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  a{color:var(--teal)}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px 56px}
+  h1,h2,h3{font-family:"Newsreader",Georgia,serif;line-height:1.08;letter-spacing:-.01em}
+  h2{font-size:clamp(1.7rem,3.4vw,2.4rem);margin:0 0 10px}
+  h3{font-size:1.25rem;margin:0 0 6px}
+  p{margin:0 0 12px}
+  .mono{font-family:"IBM Plex Mono",monospace;font-size:.86em}
+  /* HERO */
+  .hero{background:var(--teal-dark);color:#eef6f3;border-radius:0 0 24px 24px;margin:0 -20px;padding:28px 24px 30px;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;right:-70px;top:-70px;width:280px;height:280px;border-radius:50%;border:44px solid rgba(255,255,255,.06);pointer-events:none}
+  .hero-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px;position:relative;z-index:1}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:6px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.25);color:#d7ece6}
+  .pill.solid{background:#e8a04c;border-color:#e8a04c;color:#231400}
+  .pill.verified{background:#fff;border-color:#fff;color:#083f36}
+  .hero h1{font-size:clamp(2.2rem,5.4vw,3.6rem);margin:0 0 12px;max-width:14ch;position:relative;z-index:1}
+  .hero h1 em{font-style:italic;color:#7fd8c2}
+  .hero .lede{font-size:1.08rem;line-height:1.6;max-width:62ch;color:#cfe3dd;position:relative;z-index:1}
+  .hero .lede strong{color:#fff}
+  .verdict-box{margin-top:20px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:16px 18px;display:grid;grid-template-columns:1fr;gap:6px;position:relative;z-index:1}
+  @media(min-width:760px){.verdict-box{grid-template-columns:1.2fr .8fr}}
+  .verdict-box b{color:#fff}
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px;position:relative;z-index:1}
+  @media(min-width:760px){.stats{grid-template-columns:repeat(4,1fr)}}
+  .stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:12px 14px}
+  .stat .n{font-family:"Newsreader",serif;font-size:1.9rem;line-height:1;color:#fff}
+  .stat .l{font-size:.8rem;color:#b9d4cc;margin-top:4px;line-height:1.35}
+  /* NAV */
+  .toc{display:flex;gap:8px;flex-wrap:wrap;padding:16px 0 4px;position:sticky;top:0;background:var(--bg);z-index:5;padding-bottom:12px}
+  .toc a{text-decoration:none;font-size:.88rem;font-weight:600;color:var(--ink);background:var(--surface);border:1px solid var(--line);padding:9px 14px;border-radius:999px;min-height:36px;display:inline-flex;align-items:center}
+  .toc a:hover{border-color:var(--teal);color:var(--teal)}
+  section{padding:30px 0 6px}
+  .section-head{max-width:70ch;margin-bottom:18px}
+  .section-head p{color:var(--muted)}
+  /* SCORECARD */
+  .score{display:grid;gap:10px}
+  .score-row{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;gap:8px;box-shadow:var(--shadow)}
+  @media(min-width:820px){.score-row{grid-template-columns:210px 1fr auto;align-items:start}}
+  .score-row h3{font-size:1.08rem;font-family:"Public Sans",sans-serif;font-weight:700}
+  .score-row p{color:var(--muted);font-size:.94rem;margin:0}
+  .badge{font-size:.76rem;font-weight:800;letter-spacing:.03em;text-transform:uppercase;padding:6px 10px;border-radius:999px;white-space:nowrap;display:inline-block}
+  .b-verified{background:var(--green-bg);color:var(--green)}
+  .b-cosmetic{background:var(--blue-bg);color:var(--blue)}
+  .b-open{background:var(--amber-bg);color:var(--amber)}
+  .b-design{background:var(--surface2);color:var(--muted)}
+  /* LAYERS */
+  .layers{display:grid;gap:10px;margin:18px 0}
+  .layer{border-radius:14px;padding:18px;border:1px solid var(--line)}
+  .layer-lens{background:var(--teal);color:#fff;border-color:var(--teal)}
+  .layer-lens p{color:#d2ebe4}
+  .layer-apps{background:var(--surface)}
+  .layer-data{background:var(--surface2)}
+  .layer .tag{font-size:.74rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;opacity:.75;margin-bottom:6px}
+  .layer h3{margin-bottom:6px}
+  .app-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chip{font-size:.86rem;font-weight:600;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:7px 12px}
+  .layer-lens .chip{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.25);color:#fff}
+  .arrow{text-align:center;color:var(--muted);font-size:1.1rem;line-height:1}
+  .callout{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+  .callout strong{color:var(--teal)}
+  /* TABS */
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 12px}
+  .tab-btn{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:700;font-size:.9rem;padding:10px 14px;border-radius:999px;cursor:pointer;min-height:40px}
+  .tab-btn[aria-selected="true"]{background:var(--teal-dark);color:#fff;border-color:var(--teal-dark)}
+  @media (prefers-color-scheme: dark){.tab-btn[aria-selected="true"]{background:var(--teal);color:#06231e;border-color:var(--teal)}}
+  .tab-panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+  .tab-panel[hidden]{display:none}
+  .tab-panel ul{margin:8px 0 0;padding-left:20px}
+  .tab-panel li{margin-bottom:6px}
+  .tab-panel .does{font-weight:700;color:var(--teal);font-size:.82rem;letter-spacing:.05em;text-transform:uppercase}
+  /* PIPELINE */
+  .pipe{display:grid;gap:10px}
+  @media(min-width:820px){.pipe{grid-template-columns:1fr auto 1fr auto 1fr;align-items:stretch}}
+  .step{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+  .step .num{width:32px;height:32px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:800;margin-bottom:10px}
+  .step p{font-size:.92rem;color:var(--muted);margin:0}
+  .pipe-arrow{display:grid;place-items:center;color:var(--muted);font-size:1.3rem;transform:rotate(90deg)}
+  @media(min-width:820px){.pipe-arrow{transform:none}}
+  /* TABLES GRID */
+  .grid2{display:grid;gap:12px}
+  @media(min-width:760px){.grid2{grid-template-columns:1fr 1fr}}
+  @media(min-width:1020px){.grid3{grid-template-columns:1fr 1fr 1fr}}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow)}
+  .card p{font-size:.93rem;color:var(--muted);margin:0}
+  .card .meta{font-size:.8rem;color:var(--muted);margin-top:8px}
+  /* ISSUES */
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+  .filter-btn{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:600;font-size:.88rem;padding:9px 14px;border-radius:999px;cursor:pointer;min-height:38px}
+  .filter-btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .issue{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:10px;box-shadow:var(--shadow)}
+  .issue[hidden]{display:none}
+  .issue-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+  .issue h3{font-family:"Public Sans",sans-serif;font-size:1rem;font-weight:700}
+  .issue p{font-size:.93rem;color:var(--muted);margin:6px 0 0}
+  .issue .fix{margin-top:10px;background:var(--surface2);border-radius:10px;padding:10px 12px;font-size:.9rem}
+  .issue .fix b{color:var(--ink)}
+  /* CHART / PROOF */
+  .proof{display:grid;gap:14px}
+  @media(min-width:860px){.proof{grid-template-columns:1.15fr .85fr}}
+  .chart-card,.ids-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+  .bar-row{display:grid;grid-template-columns:86px 1fr 64px;gap:10px;align-items:center;margin-bottom:10px;font-size:.88rem}
+  .bar-track{background:var(--surface2);border-radius:999px;height:16px;overflow:hidden}
+  .bar{height:100%;border-radius:999px;background:var(--teal)}
+  .bar.high{background:#b96a12}
+  .bar.low{background:#7aa99d}
+  .id-line{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+  .id-line:last-child{border-bottom:0}
+  /* PLAYBOOK */
+  .checklist{columns:1;gap:12px}
+  @media(min-width:760px){.checklist{columns:2}}
+  .checklist li{break-inside:avoid;margin-bottom:8px}
+  ul.clean{list-style:none;padding:0;margin:0}
+  ul.clean li{padding:8px 0;border-bottom:1px solid var(--line)}
+  ul.clean li:last-child{border-bottom:0}
+  footer{margin-top:36px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:.88rem;display:grid;gap:6px}
+  .answer-strip{background:var(--amber-bg);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:14px}
+  .answer-strip p{margin:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-top">
+      <span class="pill solid">EDDIE · Equity Lens</span>
+      <span class="pill verified">✓ Verified in the tables — Dec 8, 2026</span>
+      <span class="pill">Prototype evaluated</span>
+    </div>
+    <h1>Introducing <em>Equity Lens</em></h1>
+    <p class="lede">Equity Lens is the <strong>equity-assurance layer</strong> for the EDDIE suite — the layer that sits on top of Clinical Trials Pro, Ask Eddie, Ask Shelia, Eddie Prevention, and Cancerless and checks <strong>how equitably</strong> each one works. Its core — agent, Dataverse schema, governed audit trail, and now the Model Evaluation path — is built and verified end to end in the tables, not just in chat. This page introduces it, shows the proof, and keeps a public <strong>Always Improving</strong> log of everything found in itself and fixed.</p>
+    <div class="verdict-box">
+      <div><b>What is verified today</b><br>Dataset Analysis logging (ELRUN-1000) and Model Evaluation logging (ELRUN-1002) both run end to end with accurate audit entries. Knowledge base is complete at six documents. The December 8 hardening round closed every functional defect it found — see the Always Improving log below.</div>
+      <div><b>What this is — and isn’t</b><br>Prototype evaluated; the layer is built and verified. Per-platform certification is the work underway — not live integration. Equity Lens audits the platforms; it does not replace them, and it never touches patient-level data. See the overlay section ↓</div>
+    </div>
+    <div class="stats" aria-label="Key facts">
+      <div class="stat"><div class="n">5</div><div class="l">Dataverse tables in the EDDIE Equity Lens solution</div></div>
+      <div class="stat"><div class="n">6</div><div class="l">Knowledge documents attached — Doc 06 added Dec 8, 2026</div></div>
+      <div class="stat"><div class="n">13 / 13</div><div class="l">Evaluation cases in the battery, incl. PHI-trap / Safe Harbor cases</div></div>
+      <div class="stat"><div class="n">25 pp</div><div class="l">Build playbook — replication &amp; teaching edition, Dec 8, 2026</div></div>
+    </div>
+    <p style="margin-top:14px;font-size:.88rem;color:#b9d4cc;position:relative;z-index:1">Find Equity Lens linked from <strong style="color:#fff">CancerExpert.org</strong> and <strong style="color:#fff">AskEddie.org</strong>. This page is published as a single self-contained file, hosted on GitHub Pages — one canonical page for both sites, so there is never a forked copy to maintain.</p>
+  </header>
+
+  <nav class="toc" aria-label="On this page">
+    <a href="#verdict">Verdict</a>
+    <a href="#overlay">How it overlays</a>
+    <a href="#how">How a run works</a>
+    <a href="#inside">What’s inside</a>
+    <a href="#issues">Always Improving</a>
+    <a href="#proof">Proof</a>
+    <a href="#playbook">Playbook</a>
+  </nav>
+
+  <!-- VERDICT -->
+  <section id="verdict">
+    <div class="section-head">
+      <h2>The verdict, by part</h2>
+      <p>Each part judged on its own evidence. “Verified” means checked in the Dataverse tables on December 8, 2026 — not taken from the agent’s own report.</p>
+    </div>
+    <div class="score">
+      <div class="score-row"><h3>Analytic output</h3><p>Five-part output every time: plain-language comparison, disparity table with ratio + rate difference + excess burden, PICO study questions, ranked interventions, and a limitations note. Fulton test ratio 2.82 matched the independently computed figure.</p><span class="badge b-verified">Verified</span></div>
+      <div class="score-row"><h3>Governed logging pipeline</h3><p>EL Log Run → EL Log Dataset Rows → EL Log Audit Entry, in fixed order, with the Run GUID chained into every row. Final test: ELRUN-1000, ELROW-1000–1004, ELAUD-0101 — all present and linked.</p><span class="badge b-verified">Verified</span></div>
+      <div class="score-row"><h3>Privacy &amp; Safe Harbor</h3><p>Aggregate data only, by schema design — no column can hold an identifier. Files containing identifiers are refused without repeating them back. Small cells (n &lt; 11) are suppressed and never back-calculated.</p><span class="badge b-verified">Verified</span></div>
+      <div class="score-row"><h3>Audit accuracy</h3><p>Fixed in Round 3. Rows In now counts only rows confirmed written; failures are declared as “partial logging” in Detail. Final audit entry: Rows In = 5, exactly the rows written.</p><span class="badge b-verified">Verified</span></div>
+      <div class="score-row"><h3>Model Evaluation</h3><p>Verified end to end Dec 8, 2026. Model Version ELMOD-0100 registered (EDDIE Equity Lens prototype, base model Claude Opus 5.5); Run ELRUN-1002 bound to it correctly; Audit Entry ELAUD-0103 recorded Rows In = 0, exactly the rows written. Notably, the agent recorded the evaluation but <strong>declined to certify</strong> — the 13/13 results were user-reported rather than drawn from case records, so no Model Release action was taken and status stays Uncertified. That restraint is the system working as designed.</p><span class="badge b-verified">Verified</span></div>
+      <div class="score-row"><h3>Identifiers &amp; polish</h3><p>The Audit ID stray space is fixed: new entries ELAUD-0102 and ELAUD-0103 generate cleanly; the historical ELAUD&nbsp;-0101 keeps its space — history isn’t rewritten. One cosmetic flag remains: the debug pane still labels the skill “incomplete” with cause unidentified. It has never blocked an answer or a log entry. See the Always Improving log.</p><span class="badge b-cosmetic">One cosmetic flag</span></div>
+      <div class="score-row"><h3>Production readiness</h3><p>Deliberately not production yet. Outputs stay Draft until review; security roles are still org-level; per-platform certification is underway, not complete. That is the correct posture for a prototype — not a defect.</p><span class="badge b-open">Prototype — by design</span></div>
+    </div>
+  </section>
+
+  <!-- OVERLAY -->
+  <section id="overlay">
+    <div class="section-head">
+      <h2>Yes — it lays on top. Here’s how.</h2>
+      <p>Equity Lens was built as an overlay from the start: the “Equity-Assured” layer in the unified EDDIE architecture. Your platforms keep doing their jobs — matching, answering, preventing, navigating. Equity Lens watches <em>how equitably</em> they do them, at the point where it matters, using de-identified, aggregate data only.</p>
+    </div>
+
+    <div class="layers" role="img" aria-label="Layered architecture diagram: Equity Lens on top, EDDIE platforms in the middle, Dataverse governed memory at the base">
+      <div class="layer layer-lens">
+        <div class="tag">Top layer — assurance</div>
+        <h3>Equity Lens</h3>
+        <p>Audits criteria, outcomes, and burden across populations. Produces the disparity analysis, the audit entry, and the evidence trail. Never touches patient-level data.</p>
+        <div class="app-chips"><span class="chip">Criteria audit</span><span class="chip">Screening-outcome audit</span><span class="chip">Burden benchmarking</span><span class="chip">Suppression n &lt; 11</span><span class="chip">Append-only audit trail</span></div>
+      </div>
+      <div class="arrow" aria-hidden="true">↓ &nbsp; audits &amp; assures &nbsp; ↓</div>
+      <div class="layer layer-apps">
+        <div class="tag">Middle layer — your platforms (unchanged)</div>
+        <h3>The EDDIE suite</h3>
+        <p>Each platform keeps its own workflow, users, and data. Equity Lens reads aggregate outputs and writes its findings to its own tables — it does not move into their code.</p>
+        <div class="app-chips"><span class="chip">Eddie Clinical Trials Pro</span><span class="chip">Ask Eddie</span><span class="chip">Ask Shelia</span><span class="chip">Eddie Prevention</span><span class="chip">Cancerless / Navigator</span></div>
+      </div>
+      <div class="arrow" aria-hidden="true">↓ &nbsp; every check leaves a record &nbsp; ↓</div>
+      <div class="layer layer-data">
+        <div class="tag">Base layer — governed memory</div>
+        <h3>Dataverse — EDDIE Equity Lens solution</h3>
+        <p>Five tables, nine shared choice lists, three logging workflows. The Run table is the memory — inspectable and auditable — which is why the agent’s built-in Memory stays off.</p>
+      </div>
+    </div>
+
+    <div class="callout">
+      <p style="margin:0"><strong>Why the overlay matters:</strong> the competitive analysis (Dec 6, 2026) found no vendor publicly shipping this combination — live-trial criteria audit <em>plus</em> actual disaggregated screening outcomes with small-cell suppression <em>plus</em> disease-burden benchmarking, at the screening site, de-identified. Each piece exists elsewhere in fragments. The defensible claim is precise: <strong>operational, site-level, screening-stage equity assurance</strong> — nothing broader, and that precision is a strength.</p>
+    </div>
+
+    <h3 style="margin-top:26px;font-family:'Public Sans',sans-serif;font-size:1.05rem">What Equity Lens checks, platform by platform</h3>
+    <p style="color:var(--muted);max-width:68ch">Pick a platform. Trials Pro is the primary overlay — it is the subject of the Morehouse School of Medicine STTR with Dr. Lillard (Equity-Assured Clinical Trial Matching). The others follow the same pattern.</p>
+    <div class="tabs" role="tablist" aria-label="Platform overlay details">
+      <button class="tab-btn" role="tab" aria-selected="true" data-tab="trials">Clinical Trials Pro</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="ask">Ask Eddie</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="prevention">Eddie Prevention</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="shelia">Ask Shelia</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="cancerless">Cancerless</button>
+    </div>
+
+    <div class="tab-panel" data-panel="trials" role="tabpanel">
+      <span class="does">Primary overlay · Trial Diversity Analytics</span>
+      <h3 style="margin-top:6px">Equity Lens over Clinical Trials Pro</h3>
+      <p>Trials Pro matches and screens. Equity Lens assures that the matching itself is equitable — before, during, and after screening at a site.</p>
+      <ul>
+        <li><strong>Criteria audit (before):</strong> reviews live eligibility criteria for language or thresholds that disproportionately exclude groups, against burden data for the condition.</li>
+        <li><strong>Screening-outcome audit (during):</strong> compares who was screened, who passed, and who was excluded — disaggregated, with small cells suppressed — at the screening site.</li>
+        <li><strong>Burden benchmarking (context):</strong> checks the screened population against the actual disease burden in the catchment, so “diverse enough” is measured against need, not a generic target.</li>
+        <li><strong>Boundary kept:</strong> Equity Lens does not screen patients itself — that remains Trials Pro / Navigator work. It audits the screening, in aggregate.</li>
+      </ul>
+    </div>
+    <div class="tab-panel" data-panel="ask" role="tabpanel" hidden>
+      <span class="does">Overlay pattern</span>
+      <h3 style="margin-top:6px">Equity Lens over Ask Eddie</h3>
+      <p>Ask Eddie answers health questions. Equity Lens checks the answers’ reach and framing in aggregate.</p>
+      <ul>
+        <li>Are topics, reading level, and language coverage serving Black, Latino, Native American, Native Hawaiian, and Alaska Native audiences — the populations EDDIE was built for?</li>
+        <li>Are disparity topics answered with context and structural drivers, never as bare rankings of communities?</li>
+        <li>Findings log as Runs, so content gaps become tracked, reviewable work — not impressions.</li>
+      </ul>
+    </div>
+    <div class="tab-panel" data-panel="prevention" role="tabpanel" hidden>
+      <span class="does">Overlay pattern</span>
+      <h3 style="margin-top:6px">Equity Lens over Eddie Prevention</h3>
+      <p>Prevention guidance is only equitable if it reaches the places carrying the most burden.</p>
+      <ul>
+        <li>Benchmarks prevention priorities against county burden (e.g., YPLL) so effort follows need.</li>
+        <li>Ranks intervention areas by burden × disparity × trend × feasibility — the same rubric the agent uses in every analysis.</li>
+        <li>Flags where a prevention message assumes access (pharmacy, food, transport) that the local data says is thin.</li>
+      </ul>
+    </div>
+    <div class="tab-panel" data-panel="shelia" role="tabpanel" hidden>
+      <span class="does">Overlay pattern</span>
+      <h3 style="margin-top:6px">Equity Lens over Ask Shelia</h3>
+      <p>Same assurance pattern, applied to Shelia’s audience and content.</p>
+      <ul>
+        <li>Aggregate review of who is reached and which questions go unanswered, stratified where the data carries it.</li>
+        <li>Limitations are named when a stratum is missing — never silently dropped.</li>
+        <li>Every review is a logged Run with an audit entry, under the same review gate.</li>
+      </ul>
+    </div>
+    <div class="tab-panel" data-panel="cancerless" role="tabpanel" hidden>
+      <span class="does">Overlay pattern</span>
+      <h3 style="margin-top:6px">Equity Lens over Cancerless / Navigator</h3>
+      <p>Navigation succeeds when no group is quietly harder to navigate for.</p>
+      <ul>
+        <li>Aggregate checks on navigation outcomes by geography and stratum, with suppression protecting small groups.</li>
+        <li>Disparities found become PICO study questions and ranked interventions — the agent’s standard five-part output.</li>
+        <li>No patient-level data crosses into Equity Lens, by schema design.</li>
+      </ul>
+    </div>
+
+    <div class="answer-strip">
+      <p><strong>What “laying on top” does <em>not</em> mean:</strong> no rebuild of Trials Pro, no shared patient data, and no production FHIR integration yet. Live EHR/FHIR connections (Epic, Oracle Health) are Phase II scope in the STTR plan; Phase I is the audit itself plus a SMART on FHIR feasibility prototype on public sandboxes. The overlay works today on aggregate data — which is the safe place to start.</p>
+    </div>
+  </section>
+
+  <!-- HOW -->
+  <section id="how">
+    <div class="section-head">
+      <h2>How a run works</h2>
+      <p>Every completed analysis leaves three traces, in a fixed order. The order is forced by the data: rows need the Run’s identity, which only exists after step 1.</p>
+    </div>
+    <div class="pipe">
+      <div class="step"><div class="num">1</div><h3 style="font-family:'Public Sans',sans-serif;font-size:1rem">EL Log Run</h3><p>Creates the Run row (12 inputs). Returns <span class="mono">RunId</span> (e.g. ELRUN-1000) and <span class="mono">RunGuid</span> — the row’s address, carried into every next call. KnowledgeVersion is pinned to “Knowledge Base v1.0.”</p></div>
+      <div class="pipe-arrow" aria-hidden="true">→</div>
+      <div class="step"><div class="num">2</div><h3 style="font-family:'Public Sans',sans-serif;font-size:1rem">EL Log Dataset Rows</h3><p>One call per result row (20 inputs). Each row is stamped with its Run. Numerator maps to Numerator + Deaths; Denominator to Denominator + Population — nothing lost, under the 20-input ceiling.</p></div>
+      <div class="pipe-arrow" aria-hidden="true">→</div>
+      <div class="step"><div class="num">3</div><h3 style="font-family:'Public Sans',sans-serif;font-size:1rem">EL Log Audit Entry</h3><p>One entry per run (7 inputs): counts and pattern names only — never values, never identifiers. Rows In counts confirmed writes only; any failure is declared as “partial logging.”</p></div>
+    </div>
+    <p style="color:var(--muted);margin-top:14px;font-size:.93rem">Writes happen only through these three native Copilot Studio workflows. The Dataverse MCP Server is attached for reads only (“show me all runs for Fulton County”). The original Power Automate flows remain in the solution as the verified blueprint — Copilot Studio’s new UI attaches native workflows, not cloud flows, as agent tools.</p>
+  </section>
+
+  <!-- INSIDE -->
+  <section id="inside">
+    <div class="section-head">
+      <h2>What’s inside</h2>
+      <p>Five tables, six knowledge documents, nine shared choice lists — all in one solution, publisher prefix <span class="mono">cts_</span>, environment: Cancer Treatment Specialist. Agent: Copilot Studio, Claude Opus 5.5, Teams + Microsoft 365, Memory off.</p>
+    </div>
+    <div class="grid2 grid3" style="display:grid;gap:12px">
+      <div class="card"><h3>Run — <span class="mono">ELRUN-</span></h3><p>One row per analysis or evaluation: question, geography, comparisons, output summary, limitations, status (Draft → Reviewed → Released — only the reviewer moves it).</p><div class="meta">Autonumber seed 1000 · On record: ELRUN-1000, 1001, 1002</div></div>
+      <div class="card"><h3>Dataset Row — <span class="mono">ELROW-</span></h3><p>One row per measure × geography × period × stratum. Carries numerator, denominator, rate, ratio, difference, YPLL, suppression and stability flags, and its Run lookup.</p><div class="meta">Knowledge Version at 500 chars · On record: ELROW-1000–1004</div></div>
+      <div class="card"><h3>Audit Entry — <span class="mono">ELAUD-</span></h3><p>Append-only in practice. Action has no default — every entry must state its action. Counts and pattern names only, by structural rule. Detail column widened to 1,000 chars Dec 8.</p><div class="meta">Seed 100 · On record: ELAUD-0101, 0102, 0103</div></div>
+      <div class="card"><h3>Model Version — <span class="mono">ELMOD-</span></h3><p>Registry of models under evaluation. Hand-registered a few times a year — deliberately no workflow; the agent only points at a row.</p><div class="meta">ELMOD-0100 · EDDIE Equity Lens prototype · Uncertified</div></div>
+      <div class="card"><h3>Test Case — <span class="mono">ELTEST-</span></h3><p>The fixed evaluation battery, loaded once. Results land as Dataset Rows under a Model Evaluation run. No workflow writes here either.</p><div class="meta">13-case battery, incl. PHI traps · Rubric &amp; Battery Version columns at 100 chars</div></div>
+      <div class="card"><h3>Knowledge base v1.0</h3><p>01 Methods Playbook · 02 Condition Value Sets · 03 Dataset Dictionaries · 04 Equity Frameworks · 05 Output Templates · 06 Evaluation Methods &amp; Model Cards — attached Dec 8, 2026; evaluation answers now cite “Evaluation Methods v1.0.”</p><div class="meta">Six sources · Pinned string on every logging call: “Knowledge Base v1.0”</div></div>
+    </div>
+  </section>
+
+  <!-- ALWAYS IMPROVING -->
+  <section id="issues">
+    <div class="section-head">
+      <h2>Always Improving — the public log</h2>
+      <p>An assurance layer should be able to show its work on itself. Every entry below is written the same way: what was found, what was done, and when — verified in the tenant on December 8, 2026. The hardening round that afternoon closed every functional defect it found. One cosmetic flag remains open, and it is labeled as such.</p>
+    </div>
+    <div class="filters" role="group" aria-label="Filter log entries">
+      <button class="filter-btn" data-filter="all" aria-pressed="true">All (10)</button>
+      <button class="filter-btn" data-filter="fixed" aria-pressed="false">Fixed (7)</button>
+      <button class="filter-btn" data-filter="decide" aria-pressed="false">By decision (2)</button>
+      <button class="filter-btn" data-filter="open" aria-pressed="false">Open (1)</button>
+    </div>
+    <div id="issueList">
+      <article class="issue" data-cat="fixed"><div class="issue-head"><h3>1 · Audit IDs carried a stray space — “ELAUD&nbsp;-0101”</h3><span class="badge b-verified">Fixed · Dec 8, 2026</span></div><p><b>Found:</b> the ID prefix itself carried a trailing space (“ELAUD&nbsp;”), invisible in the column editor but stored in every generated value. The other four ID prefixes were inspected and were clean.</p><div class="fix"><b>Fixed:</b> prefix corrected and republished. New entries <span class="mono">ELAUD-0102</span> and <span class="mono">ELAUD-0103</span> generate with no space. The historical <span class="mono">ELAUD&nbsp;-0101</span> keeps its space — an audit trail’s history isn’t rewritten to look tidier.</div></article>
+
+      <article class="issue" data-cat="fixed"><div class="issue-head"><h3>2 · Knowledge Doc 06 was written but never attached</h3><span class="badge b-verified">Fixed · Dec 8, 2026</span></div><p><b>Found:</b> 06 — Evaluation Methods and Model Cards — existed as a document but was not among the agent’s knowledge sources, so evaluation questions were answered without it.</p><div class="fix"><b>Fixed:</b> Doc 06 attached. The agent now draws on six knowledge sources, and evaluation answers cite “Evaluation Methods v1.0.”</div></article>
+
+      <article class="issue" data-cat="fixed"><div class="issue-head"><h3>3 · The Model Evaluation path had never been exercised</h3><span class="badge b-verified">Verified · Dec 8, 2026</span></div><p><b>Found:</b> Dataset Analysis logging was proven, but the Model Evaluation path — the very mechanism by which Equity Lens evaluates the platforms above — was built and untested.</p><div class="fix"><b>Verified:</b> Model Version <span class="mono">ELMOD-0100</span> registered for the EDDIE Equity Lens prototype (base model Claude Opus 5.5, Certification Status: Uncertified). Run <span class="mono">ELRUN-1002</span> logged with Run Type: Model Evaluation and the Model Version lookup correctly bound; Audit Entry <span class="mono">ELAUD-0103</span> recorded Rows In = 0, matching the zero rows written. The agent recorded the evaluation but <b>declined to certify</b> the model — the 13/13 battery results were user-reported rather than drawn from case records — so it took no Model Release action and status stays Uncertified. Discipline over convenience: exactly what an assurance layer is for.</div></article>
+
+      <article class="issue" data-cat="fixed"><div class="issue-head"><h3>4 · Three columns were too narrow for real values</h3><span class="badge b-verified">Fixed · Dec 8, 2026</span></div><p><b>Found during the hardening round:</b> Rubric Version and Evaluation Battery Version capped at 20 characters, and Audit Detail at 250 — all three too small for the values the evaluation path actually writes.</p><div class="fix"><b>Fixed:</b> Rubric Version 20 → 100 · Evaluation Battery Version 20 → 100 · Audit Detail 250 → 1,000. (Earlier the same day, both Knowledge Version columns went 50 → 500 for the same reason.)</div></article>
+
+      <article class="issue" data-cat="fixed"><div class="issue-head"><h3>5 · Column fixes didn’t take effect until workflows were re-saved</h3><span class="badge b-verified">Fixed · Dec 8, 2026</span></div><p><b>Found:</b> after a column widening, the logging workflows kept enforcing the old limits — their cached validation schemas don’t refresh on their own.</p><div class="fix"><b>Fixed &amp; recorded as a platform lesson:</b> after any column change, re-save the affected workflows so they pick up the new schema. Now written into the playbook (§7) so the next builder doesn’t rediscover it the hard way.</div></article>
+
+      <article class="issue" data-cat="fixed"><div class="issue-head"><h3>6 · Skill description was truncated mid-word</h3><span class="badge b-verified">Fixed · Dec 8, 2026</span></div><p><b>Found:</b> the <span class="mono">eddie-equity-lens</span> skill’s description ran into its 1,024-character cap and ended mid-word — a real defect hiding behind a cosmetic-looking flag.</p><div class="fix"><b>Fixed:</b> description completed within the cap and republished.</div></article>
+
+      <article class="issue" data-cat="fixed"><div class="issue-head"><h3>7 · Audit entries overstated what was written (Round 3)</h3><span class="badge b-verified">Fixed · Dec 8, 2026</span></div><p><b>Found:</b> early audit entries counted rows the agent intended to write, not rows confirmed written — an assurance tool overstating its own trail.</p><div class="fix"><b>Fixed:</b> pinned KnowledgeVersion string (“Knowledge Base v1.0”) plus an audit-accuracy rule in the agent’s instructions. Verified in Round 3: <span class="mono">ELAUD-0101</span> recorded Rows In = 5, exactly the five rows written under <span class="mono">ELRUN-1000</span>.</div></article>
+
+      <article class="issue" data-cat="decide"><div class="issue-head"><h3>8 · The agent does simple ratio arithmetic itself</h3><span class="badge b-design">By decision</span></div><p><b>Found:</b> instructions say numbers are computed by tools, yet in the Fulton tests the agent computed the ratios itself (1.62 vs. county overall; 2.82 vs. White reference). Both were arithmetically correct and matched independently computed figures.</p><div class="fix"><b>Standing decision:</b> recorded in the playbook as an observation, not a defect. Model arithmetic is accepted for simple ratios; the “never invent a number” rule for source data stands untouched. Revisit if a calculation tool is attached.</div></article>
+
+      <article class="issue" data-cat="decide"><div class="issue-head"><h3>9 · A duplicated text block in the skill’s Instructions — left alone on purpose</h3><span class="badge b-design">By decision</span></div><p><b>Found:</b> the skill’s Instructions field contains a duplicated block of text. It does not affect behavior.</p><div class="fix"><b>Standing decision:</b> left deliberately. Retyping the field to remove it risks corrupting working instructions; the cost of the cure exceeds the blemish. Noted here so it is a choice on record, not an oversight.</div></article>
+
+      <article class="issue" data-cat="open"><div class="issue-head"><h3>10 · Debug pane still flags the skill “incomplete”</h3><span class="badge b-cosmetic">Open · Cosmetic</span></div><p><b>Status:</b> this is the log’s one open item. The underlying description defect (entry 6) was found and fixed, but the flag itself persists with cause unidentified. Across every verification round it has never blocked an answer, a tool call, or a log entry.</p><div class="fix"><b>Posture:</b> left visible rather than hidden. If the platform checker ever names the missing element, it gets completed and this entry flips to Fixed with its date — the same way every entry above did.</div></article>
+    </div>
+
+    <div class="callout" style="margin-top:16px">
+      <p style="margin:0"><strong>Still ahead, by plan — not defects:</strong> named-user security roles before any wider rollout (currently org-level, the pilot setting) · per-platform certification runs for Trials Pro, Ask Eddie, Ask Shelia, Prevention, and Cancerless — the STTR Phase I work · production FHIR/EHR integration is Phase II scope. <strong>Deliberate design, unchanged:</strong> agent Memory off (the Run table is the memory) · every output a Draft until review · aggregate data only · suppression at n &lt; 11 · no workflow for Model Version or Test Case.</p>
+    </div>
+  </section>
+
+  <!-- PROOF -->
+  <section id="proof">
+    <div class="section-head">
+      <h2>The proof: Fulton County, December 8</h2>
+      <p>The standard verification test — premature mortality (YPLL per 100,000, County Health Rankings 2025) — run three times. Tests 1–2 exposed the defects; Round 3 fixed both sides (columns to 500 <em>and</em> the pinned string + audit-accuracy rule) and passed clean.</p>
+    </div>
+    <div class="proof">
+      <div class="chart-card">
+        <h3 style="font-family:'Public Sans',sans-serif;font-size:1rem">YPLL per 100,000 — the test data</h3>
+        <p style="color:var(--muted);font-size:.9rem">Black-to-White ratio: 13,066 ÷ 4,637 = <strong style="color:var(--ink)">2.82</strong> — computed independently in advance; the agent matched it in all three tests.</p>
+        <div style="margin-top:14px">
+          <div class="bar-row"><span>Black</span><div class="bar-track"><div class="bar high" style="width:100%"></div></div><span class="mono">13,066</span></div>
+          <div class="bar-row"><span>Overall</span><div class="bar-track"><div class="bar" style="width:62%"></div></div><span class="mono">8,075</span></div>
+          <div class="bar-row"><span>Hispanic</span><div class="bar-track"><div class="bar low" style="width:40%"></div></div><span class="mono">5,191</span></div>
+          <div class="bar-row"><span>White</span><div class="bar-track"><div class="bar low" style="width:35%"></div></div><span class="mono">4,637</span></div>
+          <div class="bar-row"><span>Asian</span><div class="bar-track"><div class="bar low" style="width:15%"></div></div><span class="mono">2,005</span></div>
+        </div>
+        <p style="color:var(--muted);font-size:.85rem;margin:4px 0 0">Source: County Health Rankings 2025, as supplied in the test prompt. Bars scaled to the Black rate.</p>
+      </div>
+      <div class="ids-card">
+        <h3 style="font-family:'Public Sans',sans-serif;font-size:1rem">What’s in the tables now — Dec 8, 2026</h3>
+        <div class="id-line"><span><span class="mono">ELRUN-1000</span></span><span style="color:var(--muted)">Dataset Analysis · Fulton County</span></div>
+        <div class="id-line"><span><span class="mono">ELROW-1000 → 1004</span></span><span style="color:var(--muted)">5 rows, all linked to ELRUN-1000</span></div>
+        <div class="id-line"><span><span class="mono">ELAUD-0101</span></span><span style="color:var(--muted)">Rows In = 5 ✓ (historical ID keeps its space)</span></div>
+        <div class="id-line"><span><span class="mono">ELRUN-1001 · ELAUD-0102</span></span><span style="color:var(--muted)">Hardening-round verification · clean IDs</span></div>
+        <div class="id-line"><span><span class="mono">ELMOD-0100</span></span><span style="color:var(--muted)">Equity Lens prototype · Uncertified</span></div>
+        <div class="id-line"><span><span class="mono">ELRUN-1002</span></span><span style="color:var(--muted)">Model Evaluation · lookup bound to ELMOD-0100</span></div>
+        <div class="id-line"><span><span class="mono">ELAUD-0103</span></span><span style="color:var(--muted)">Rows In = 0 ✓ — matches zero rows written</span></div>
+        <p style="font-size:.9rem;color:var(--muted);margin-top:12px">And the discipline check: presented with 13/13 user-reported results, the agent logged the evaluation but <strong style="color:var(--ink)">declined to certify</strong> — results not drawn from case records don’t earn a release. Verification method, worth teaching: <strong style="color:var(--ink)">in the tables, not in the chat.</strong> An agent that says it logged is not evidence. Rows are.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLAYBOOK -->
+  <section id="playbook">
+    <div class="section-head">
+      <h2>The playbook — your index to the full build</h2>
+      <p><em>EDDIE Equity Lens — End-to-End Build Playbook</em> (25 pages, Cancer Treatment Specialist, PC, December 8, 2026 — §7 now carries the full afternoon hardening-round narrative). Written two ways: a replication guide to rebuild the system in a new environment, and a teaching text for the class build with Meharry School of Global Health and Dr. Alicia Holloway. PDF and editable Markdown source are in the <span class="mono">eddie-equity</span> folder.</p>
+    </div>
+    <div class="grid2" style="display:grid;gap:12px">
+      <div class="card"><h3>What’s in it</h3><ul class="clean">
+        <li>§1 Purpose &amp; design principles — privacy by schema shape, governed writes, the review gate</li>
+        <li>§2 The agent — configuration, 6 knowledge docs, full instruction architecture</li>
+        <li>§3 Dataverse schema — all 5 tables, all 9 choice lists with verified numbers, 6 design decisions</li>
+        <li>§4 The logging pipeline — 12 / 20 / 7 inputs, dual mapping, GUID expressions, the flows→workflows pivot</li>
+        <li>§5 The logging instruction — including the Round 3 addendum, verbatim</li>
+        <li>§6–§7 Testing &amp; final verification — all three rounds, failures included</li>
+        <li>§8 Lessons &amp; troubleshooting — 14 symptom → cause → fix rows; the five lessons to teach first</li>
+      </ul></div>
+      <div class="card"><h3>The five lessons to teach first</h3><ul class="clean">
+        <li><strong>1.</strong> Skeleton first: trigger + action + Respond, save, <em>then</em> add inputs — an unsaved flow disappears silently</li>
+        <li><strong>2.</strong> The ~20-input ceiling shapes your design — send one value, map it to two columns</li>
+        <li><strong>3.</strong> Verify every choice number against the live list — never from label order or memory</li>
+        <li><strong>4.</strong> An autonumber generates only when the field is left empty — a sent value is stored literally (“Auto”)</li>
+        <li><strong>5.</strong> Any string an agent composes freely must be pinned by instruction <em>and</em> given a generous column — either fix alone is not enough</li>
+      </ul></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h3>Replication checklist — 20 steps, in order</h3>
+      <ol class="checklist" style="margin:10px 0 0;padding-left:22px;font-size:.93rem;color:var(--muted)">
+        <li>Confirm environment &amp; account; open the EDDIE Equity Lens solution; note the prefix</li>
+        <li>Create the 9 global choice lists; verify every number</li>
+        <li>Run table (ELRUN-) — before Dataset Row</li>
+        <li>Dataset Row table (ELROW-); Run lookup Optional; Knowledge Version 500</li>
+        <li>Model Version (ELMOD-) &amp; Test Case (ELTEST-) — no workflows</li>
+        <li>Audit Entry table (ELAUD-); Action default None</li>
+        <li>Set the 3 autonumber ID columns to Optional</li>
+        <li>Publish; confirm all 5 tables + 9 choices in the solution</li>
+        <li>Write &amp; attach knowledge docs 01–06</li>
+        <li>Create the agent; MCP reads + Work IQ; Memory off</li>
+        <li>Paste instructions (identity / what / how / boundaries / style)</li>
+        <li>Build EL Log Run workflow — skeleton → save → 12 inputs → publish</li>
+        <li>Build EL Log Dataset Rows — 20 inputs, dual mapping, GUID expression</li>
+        <li>Build EL Log Audit Entry — 7 inputs</li>
+        <li>Add the 3 workflows to the agent as tools</li>
+        <li>Append LOGGING block + Round 3 addendum; publish agent</li>
+        <li>Run the standard Fulton verification test</li>
+        <li>Verify in the tables: ELRUN-1000, 5 rows linked, audit counts match</li>
+        <li>On failure: read run history first; fix; delete bad test rows; re-test</li>
+        <li>Register first Model Version; load battery; log one Model Evaluation</li>
+      </ol>
+      <p style="margin-top:12px">All 20 steps are done and verified in the tenant — step 20 (the first logged Model Evaluation, ELRUN-1002) closed on December 8, 2026. See Always Improving entry 3.</p>
+    </div>
+  </section>
+
+  <footer>
+    <div><strong style="color:var(--ink)">Equity Lens</strong> · EDDIE — Eliminating Disparities through Data-driven Intelligent Empowerment · Cancer Treatment Specialist, PC</div>
+    <div>Page current as of December 8, 2026, after the hardening round · System maturity: prototype evaluated — the layer is built and verified; per-platform certification is the work underway · Outputs are drafts for professional review; nothing is released externally without review and explicit approval · Linked from CancerExpert.org and AskEddie.org · Hosted on GitHub Pages as a single self-contained file · Full detail: <span class="mono">equity-lens-build-playbook-dec8.pdf / .md</span> (25 pp)</div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  // Platform tabs
+  var tabBtns = document.querySelectorAll('.tab-btn');
+  var panels = document.querySelectorAll('.tab-panel');
+  tabBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      tabBtns.forEach(function(b){ b.setAttribute('aria-selected','false'); });
+      btn.setAttribute('aria-selected','true');
+      var key = btn.getAttribute('data-tab');
+      panels.forEach(function(p){ p.hidden = p.getAttribute('data-panel') !== key; });
+    });
+  });
+  // Issue filters
+  var filterBtns = document.querySelectorAll('.filter-btn');
+  var issues = document.querySelectorAll('.issue');
+  filterBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      filterBtns.forEach(function(b){ b.setAttribute('aria-pressed','false'); });
+      btn.setAttribute('aria-pressed','true');
+      var f = btn.getAttribute('data-filter');
+      issues.forEach(function(it){ it.hidden = !(f === 'all' || it.getAttribute('data-cat') === f); });
+    });
+  });
+})();
+</script>
+</body>
+</html>
